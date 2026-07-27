@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TambahKata2 - Bina 2 Perkataan</title>
+  
+  <!-- Tailwind CSS & Canvas Confetti -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Fredoka & FontAwesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      background-color: #F0F9FF;
+    }
+    .btn-bounce:active {
+      transform: scale(0.92);
+    }
+    .floating-anim {
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .pulse-ring {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+  </style>
+</head>
+<body class="bg-amber-50 text-slate-800 h-screen w-screen overflow-hidden flex flex-col justify-between">
+
+  <!-- TOP BAR / NAVIGATION -->
+  <header class="p-4 flex justify-between items-center bg-white/80 backdrop-blur border-b-4 border-amber-200 z-10">
+    <button onclick="goToHome()" class="btn-bounce bg-amber-400 text-white font-bold py-2 px-5 rounded-full text-xl shadow-md flex items-center gap-2 border-b-4 border-amber-600">
+      <i class="fa-solid fa-house"></i> Utama
+    </button>
+    <h1 class="text-2xl md:text-3xl font-extrabold text-amber-600 tracking-wide">TambahKata2</h1>
+    <div id="stats-pill" class="hidden bg-sky-100 text-sky-800 px-4 py-1.5 rounded-full font-bold text-lg border-2 border-sky-300">
+      <span id="current-index">1</span> / <span id="total-items">15</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER WITH SCREENS -->
+  <main id="app-container" class="flex-1 relative overflow-y-auto p-4 flex flex-col justify-center items-center">
+    
+    <!-- 1. HOME SCREEN -->
+    <section id="screen-home" class="w-full max-w-2xl flex flex-col items-center gap-6 text-center">
+      <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-amber-300 w-full floating-anim">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-sky-600 mb-2">Jom Belajar Cakap!</h2>
+        <p class="text-slate-600 text-lg md:text-xl font-bold">Pilih aktiviti di bawah untuk bermula:</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+        <!-- Menu Pemahaman -->
+        <button onclick="startActivity('pemahaman')" class="btn-bounce bg-emerald-400 hover:bg-emerald-500 text-white p-6 rounded-3xl shadow-lg border-b-8 border-emerald-600 flex flex-col items-center gap-3 group">
+          <div class="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center text-5xl">
+            🧠
+          </div>
+          <span class="text-3xl font-extrabold tracking-wide">Pemahaman</span>
+          <span class="text-sm bg-emerald-600/40 px-3 py-1 rounded-full font-semibold">Dengar & Pilih Gambar</span>
+        </button>
+
+        <!-- Menu Ekspresif -->
+        <button onclick="startActivity('ekspresif')" class="btn-bounce bg-sky-400 hover:bg-sky-500 text-white p-6 rounded-3xl shadow-lg border-b-8 border-sky-600 flex flex-col items-center gap-3 group">
+          <div class="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center text-5xl">
+            🗣️
+          </div>
+          <span class="text-3xl font-extrabold tracking-wide">Ekspresif</span>
+          <span class="text-sm bg-sky-600/40 px-3 py-1 rounded-full font-semibold">Tengok Gambar & Sebut</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. PEMAHAMAN SCREEN -->
+    <section id="screen-pemahaman" class="hidden w-full max-w-3xl flex flex-col items-center gap-4">
+      <div class="bg-white px-6 py-4 rounded-2xl shadow-md border-2 border-emerald-200 flex items-center gap-3 w-full justify-center">
+        <button onclick="playInstructionAudio()" class="btn-bounce bg-emerald-500 text-white p-3 rounded-full shadow text-xl">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <span id="pemahaman-prompt" class="text-2xl md:text-3xl font-extrabold text-emerald-800">"Mana..."</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full my-2">
+        <div id="option-a-card" onclick="checkPemahamanAnswer(0)" class="btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all">
+          <div id="option-a-svg" class="w-48 h-48 md:w-56 md:h-56"></div>
+        </div>
+        <div id="option-b-card" onclick="checkPemahamanAnswer(1)" class="btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all">
+          <div id="option-b-svg" class="w-48 h-48 md:w-56 md:h-56"></div>
+        </div>
+      </div>
+
+      <button onclick="skipItem()" class="btn-bounce bg-slate-300 hover:bg-slate-400 text-slate-700 font-bold py-2 px-6 rounded-full text-lg shadow border-b-4 border-slate-400 flex items-center gap-2">
+        <span>Langkah</span> <i class="fa-solid fa-forward"></i>
+      </button>
+    </section>
+
+    <!-- 3. EKSPRESIF SCREEN -->
+    <section id="screen-ekspresif" class="hidden w-full max-w-xl flex flex-col items-center gap-4">
+      <div class="bg-white px-6 py-3 rounded-2xl shadow border-2 border-sky-200 flex items-center gap-3 w-full justify-center">
+        <button onclick="playInstructionAudio()" class="btn-bounce bg-sky-500 text-white p-2.5 rounded-full shadow text-lg">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <span class="text-2xl md:text-3xl font-extrabold text-sky-800">"Apa ini?"</span>
+      </div>
+
+      <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-sky-300 w-full flex flex-col items-center">
+        <div id="ekspresif-svg" class="w-56 h-56 md:w-64 md:h-64"></div>
+        <div id="speech-recognized-text" class="mt-2 text-xl font-bold text-sky-600 h-8"></div>
+      </div>
+
+      <!-- SPEECH / MANUAL CONTROL BUTTONS -->
+      <div class="w-full flex flex-col gap-3 items-center">
+        <button id="mic-btn" onclick="toggleSpeechRecognition()" class="btn-bounce bg-rose-500 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg border-b-4 border-rose-700 flex items-center gap-3">
+          <i class="fa-solid fa-microphone text-2xl"></i> <span id="mic-label">Tekan & Sebut</span>
+        </button>
+
+        <div class="flex gap-4 w-full justify-center mt-2">
+          <button onclick="evaluateEkspresif(false)" class="btn-bounce flex-1 bg-amber-400 text-white font-bold py-3 rounded-2xl text-xl shadow border-b-4 border-amber-600 flex justify-center items-center gap-2">
+            <i class="fa-solid fa-xmark"></i> Belum Betul
+          </button>
+          <button onclick="evaluateEkspresif(true)" class="btn-bounce flex-1 bg-emerald-500 text-white font-bold py-3 rounded-2xl text-xl shadow border-b-4 border-emerald-700 flex justify-center items-center gap-2">
+            <i class="fa-solid fa-check"></i> Betul
+          </button>
+        </div>
+      </div>
+
+      <button onclick="skipItem()" class="btn-bounce bg-slate-300 hover:bg-slate-400 text-slate-700 font-bold py-2 px-6 rounded-full text-lg shadow border-b-4 border-slate-400 flex items-center gap-2 mt-1">
+        <span>Langkah</span> <i class="fa-solid fa-forward"></i>
+      </button>
+    </section>
+
+    <!-- 4. END OF SESSION SCREEN -->
+    <section id="screen-summary" class="hidden w-full max-w-md flex flex-col items-center gap-6 text-center">
+      <div class="bg-white p-8 rounded-3xl shadow-2xl border-4 border-amber-300 w-full flex flex-col items-center gap-4">
+        <div class="text-6xl">🎉</div>
+        <h2 class="text-3xl font-extrabold text-amber-600">Tahniah!</h2>
+        <p class="text-slate-600 font-bold text-lg">Anda telah berjaya menyiapkan latihan TambahKata2.</p>
+        
+        <div class="bg-amber-50 p-4 rounded-2xl w-full flex justify-around border-2 border-amber-200 my-2">
+          <div class="flex flex-col items-center">
+            <span class="text-slate-500 font-bold text-sm">Selesai</span>
+            <span id="summary-completed" class="text-3xl font-extrabold text-emerald-600">0</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-slate-500 font-bold text-sm">Langkah (Skip)</span>
+            <span id="summary-skipped" class="text-3xl font-extrabold text-amber-600">0</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 w-full">
+          <button onclick="restartActivity()" class="btn-bounce bg-emerald-500 text-white font-bold py-3 rounded-2xl text-xl shadow border-b-4 border-emerald-700 flex justify-center items-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> Main Lagi
+          </button>
+          <button onclick="goToHome()" class="btn-bounce bg-sky-500 text-white font-bold py-3 rounded-2xl text-xl shadow border-b-4 border-sky-700 flex justify-center items-center gap-2">
+            <i class="fa-solid fa-house"></i> Menu Utama
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FEEDBACK MODAL (POPUPS) -->
+  <div id="feedback-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex justify-center items-center z-50 p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-4 flex flex-col items-center text-center gap-4 transition-all transform scale-100" id="feedback-card">
+      <div id="feedback-stars" class="text-4xl text-amber-400 tracking-wider">⭐⭐⭐⭐⭐</div>
+      <div id="feedback-title" class="text-3xl font-extrabold">Pandainya!</div>
+      <p id="feedback-subtitle" class="text-slate-600 font-bold text-lg"></p>
+      <button id="feedback-btn" onclick="closeFeedbackModal()" class="btn-bounce bg-amber-400 text-white font-bold py-2 px-8 rounded-full text-xl shadow border-b-4 border-amber-600">
+        Teruskan
+      </button>
+    </div>
+  </div>
+
+  <!-- FIREBASE INTEGRATION (Module) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6KdMRZuiY0XluQpV6Ahk9sOLfUdkDk",
+      authDomain: "patah-perkataan.firebaseapp.com",
+      databaseURL: "https://patah-perkataan-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "patah-perkataan",
+      storageBucket: "patah-perkataan.firebasestorage.app",
+      messagingSenderId: "654357973508",
+      appId: "1:654357973508:web:edf2ae5f367d71c9c5c351"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.saveSessionData = function(mode, completed, skipped) {
+      try {
+        push(ref(db, 'sessions'), {
+          mode: mode,
+          completedCount: completed,
+          skippedCount: skipped,
+          timestamp: new Date().toISOString()
+        });
+      } catch(e) {
+        console.log("Firebase sync skipped/offline.");
+      }
+    };
+  </script>
+
+  <!-- APPLICATION LOGIC & DATA -->
+  <script>
+    // DATA MODEL (JSON) - 15 ITEMS
+    const dataset = [
+      { id: 1, phrase: "makan nasi", type: "verb", distractor: "minum susu" },
+      { id: 2, phrase: "minum susu", type: "verb", distractor: "makan nasi" },
+      { id: 3, phrase: "baca buku", type: "verb", distractor: "pegang pensel" },
+      { id: 4, phrase: "buka pintu", type: "verb", distractor: "tutup pintu" },
+      { id: 5, phrase: "tutup pintu", type: "verb", distractor: "buka pintu" },
+      { id: 6, phrase: "basuh tangan", type: "verb", distractor: "sikat rambut" },
+      { id: 7, phrase: "sikat rambut", type: "verb", distractor: "basuh tangan" },
+      { id: 8, phrase: "pakai kasut", type: "verb", distractor: "cuci kereta" },
+      { id: 9, phrase: "pegang bola", type: "verb", distractor: "tendang bola" },
+      { id: 10, phrase: "tendang bola", type: "verb", distractor: "pegang bola" },
+      { id: 11, phrase: "baju hijau", type: "adj", distractor: "kereta merah" },
+      { id: 12, phrase: "kereta merah", type: "adj", distractor: "cuci kereta" },
+      { id: 13, phrase: "bola besar", type: "adj", distractor: "ikan kecil" },
+      { id: 14, phrase: "ikan kecil", type: "adj", distractor: "bola besar" },
+      { id: 15, phrase: "bunga cantik", type: "adj", distractor: "baju hijau" }
+    ];
+
+    // VECTOR GRAPHICS GENERATOR (Scalable SVGs for Kids)
+    function generateIllustrationSVG(key) {
+      const svgs = {
+        "makan nasi": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FED7AA"/><ellipse cx="50" cy="60" rx="30" ry="15" fill="#E2E8F0"/><path d="M 30 55 Q 50 35 70 55 Z" fill="#FFF"/><circle cx="50" cy="30" r="12" fill="#FCA5A5"/><path d="M 40 70 Q 50 80 60 70" stroke="#000" stroke-width="3" fill="none"/></svg>`,
+        "minum susu": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#BAE6FD"/><rect x="35" y="30" width="30" height="45" rx="5" fill="#FFF" stroke="#0284C7" stroke-width="3"/><path d="M 40 20 L 50 30" stroke="#EF4444" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#BAE6FD"/></svg>`,
+        "baca buku": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FEF08A"/><path d="M 20 40 Q 50 30 80 40 L 80 70 Q 50 60 20 70 Z" fill="#60A5FA"/><path d="M 50 35 L 50 65" stroke="#FFF" stroke-width="3"/></svg>`,
+        "buka pintu": `<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" fill="#CBD5E1"/><rect x="25" y="15" width="40" height="70" fill="#F97316"/><circle cx="35" cy="50" r="4" fill="#FEF08A"/></svg>`,
+        "tutup pintu": `<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" fill="#F97316" stroke="#C2410C" stroke-width="4"/><circle cx="70" cy="50" r="5" fill="#FEF08A"/></svg>`,
+        "basuh tangan": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#A7F3D0"/><path d="M 30 60 Q 50 40 70 60" stroke="#0284C7" stroke-width="6" fill="none"/><circle cx="45" cy="40" r="6" fill="#38BDF8"/><circle cx="55" cy="30" r="4" fill="#38BDF8"/></svg>`,
+        "sikat rambut": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FBCFE8"/><rect x="30" y="40" width="40" height="15" rx="3" fill="#EC4899"/><path d="M 35 55 L 35 70 M 45 55 L 45 70 M 55 55 L 55 70 M 65 55 L 65 70" stroke="#EC4899" stroke-width="3"/></svg>`,
+        "pakai kasut": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#E2E8F0"/><path d="M 20 60 Q 40 40 70 50 L 80 70 L 20 70 Z" fill="#EF4444"/><ellipse cx="30" cy="70" rx="10" ry="4" fill="#FFF"/></svg>`,
+        "pegang bola": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#F59E0B"/><path d="M 20 60 Q 50 30 80 60" stroke="#EA580C" stroke-width="4" fill="none"/></svg>`,
+        "tendang bola": `<svg viewBox="0 0 100 100"><circle cx="70" cy="40" r="20" fill="#3B82F6"/><path d="M 20 70 L 40 50 L 50 60" stroke="#1D4ED8" stroke-width="8" stroke-linecap="round" fill="none"/></svg>`,
+        "baju hijau": `<svg viewBox="0 0 100 100"><path d="M 30 30 L 40 20 L 60 20 L 70 30 L 80 40 L 70 50 L 70 80 L 30 80 L 30 50 L 20 40 Z" fill="#22C55E"/></svg>`,
+        "kereta merah": `<svg viewBox="0 0 100 100"><rect x="20" y="45" width="60" height="25" rx="5" fill="#EF4444"/><path d="M 30 45 L 40 25 L 60 25 L 70 45 Z" fill="#F87171"/><circle cx="35" cy="70" r="8" fill="#334155"/><circle cx="65" cy="70" r="8" fill="#334155"/></svg>`,
+        "bola besar": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#EC4899"/><path d="M 20 30 Q 50 70 80 30" stroke="#FFF" stroke-width="4" fill="none"/></svg>`,
+        "ikan kecil": `<svg viewBox="0 0 100 100"><path d="M 30 50 Q 50 30 70 50 Q 50 70 30 50 Z" fill="#06B6D4"/><polygon points="70,50 85,35 85,65" fill="#06B6D4"/><circle cx="40" cy="45" r="3" fill="#FFF"/></svg>`,
+        "bunga cantik": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="12" fill="#FACC15"/><circle cx="50" cy="25" r="12" fill="#F43F5E"/><circle cx="50" cy="75" r="12" fill="#F43F5E"/><circle cx="25" cy="50" r="12" fill="#F43F5E"/><circle cx="75" cy="50" r="12" fill="#F43F5E"/></svg>`,
+        "cuci kereta": `<svg viewBox="0 0 100 100"><rect x="20" y="50" width="60" height="20" rx="5" fill="#94A3B8"/><circle cx="35" cy="35" r="8" fill="#38BDF8"/><circle cx="55" cy="30" r="12" fill="#38BDF8"/></svg>`,
+        "pegang pensel": `<svg viewBox="0 0 100 100"><rect x="40" y="20" width="12" height="50" fill="#FACC15"/><polygon points="40,70 52,70 46,85" fill="#FDBA74"/></svg>`
+      };
+      return svgs[key] || `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#CBD5E1"/></svg>`;
+    }
+
+    // STATE MANAGEMENT
+    let currentMode = null; // 'pemahaman' | 'ekspresif'
+    let currentIndex = 0;
+    let completedCount = 0;
+    let skippedCount = 0;
+    let activeQuestionData = null;
+    let correctOptionIndex = 0;
+    let isListening = false;
+    let recognition = null;
+
+    // AUDIO SYNTHESIS & TTS
+    function speakText(text, callback) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ms-MY';
+        utterance.rate = 0.85; // Slightly slower for clarity
+        utterance.pitch = 1.1; // Friendly tone
+        if (callback) utterance.onend = callback;
+        window.speechSynthesis.speak(utterance);
+      } else if(callback) {
+        callback();
+      }
+    }
+
+    function playSoundEffect(type) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(400, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      }
+    }
+
+    const praises = ["Pandainya!", "Tahniah!", "Hebat!", "Bagus!", "Bijak!", "Syabas!", "Wow!", "Terbaik!"];
+    function getRandomPraise() {
+      return praises[Math.floor(Math.random() * praises.length)];
+    }
+
+    // NAVIGATION
+    function goToHome() {
+      stopSpeechRecognition();
+      document.getElementById('screen-home').classList.remove('hidden');
+      document.getElementById('screen-pemahaman').classList.add('hidden');
+      document.getElementById('screen-ekspresif').classList.add('hidden');
+      document.getElementById('screen-summary').classList.add('hidden');
+      document.getElementById('stats-pill').classList.add('hidden');
+    }
+
+    function startActivity(mode) {
+      currentMode = mode;
+      currentIndex = 0;
+      completedCount = 0;
+      skippedCount = 0;
+
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('stats-pill').classList.remove('hidden');
+
+      if (mode === 'pemahaman') {
+        document.getElementById('screen-pemahaman').classList.remove('hidden');
+        loadPemahamanItem();
+      } else {
+        document.getElementById('screen-ekspresif').classList.remove('hidden');
+        setupSpeechRecognition();
+        loadEkspresifItem();
+      }
+    }
+
+    function updateStatsPill() {
+      document.getElementById('current-index').textContent = currentIndex + 1;
+      document.getElementById('total-items').textContent = dataset.length;
+    }
+
+    // PEMAHAMAN ACTIVITY LOGIC
+    function loadPemahamanItem() {
+      if (currentIndex >= dataset.length) {
+        finishSession();
+        return;
+      }
+      updateStatsPill();
+      activeQuestionData = dataset[currentIndex];
+
+      const promptText = `Mana ${activeQuestionData.phrase}?`;
+      document.getElementById('pemahaman-prompt').textContent = `"${promptText}"`;
+
+      // Randomize Left/Right Placement
+      correctOptionIndex = Math.random() < 0.5 ? 0 : 1;
+      const optionAKey = correctOptionIndex === 0 ? activeQuestionData.phrase : activeQuestionData.distractor;
+      const optionBKey = correctOptionIndex === 1 ? activeQuestionData.phrase : activeQuestionData.distractor;
+
+      document.getElementById('option-a-svg').innerHTML = generateIllustrationSVG(optionAKey);
+      document.getElementById('option-b-svg').innerHTML = generateIllustrationSVG(optionBKey);
+
+      // Reset styles
+      document.getElementById('option-a-card').className = "btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all";
+      document.getElementById('option-b-card').className = "btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all";
+
+      playInstructionAudio();
+    }
+
+    function playInstructionAudio() {
+      if (currentMode === 'pemahaman') {
+        speakText(`Mana ${activeQuestionData.phrase}`);
+      } else if (currentMode === 'ekspresif') {
+        speakText("Apa ini?");
+      }
+    }
+
+    function checkPemahamanAnswer(selectedIndex) {
+      if (selectedIndex === correctOptionIndex) {
+        playSoundEffect('correct');
+        completedCount++;
+        showFeedbackModal(true, getRandomPraise());
+      } else {
+        playSoundEffect('wrong');
+        const selectedCard = selectedIndex === 0 ? document.getElementById('option-a-card') : document.getElementById('option-b-card');
+        selectedCard.classList.add('border-rose-400', 'bg-rose-50');
+        showFeedbackModal(false, "Cuba lagi.");
+      }
+    }
+
+    // EKSPRESIF ACTIVITY LOGIC
+    function loadEkspresifItem() {
+      if (currentIndex >= dataset.length) {
+        finishSession();
+        return;
+      }
+      updateStatsPill();
+      activeQuestionData = dataset[currentIndex];
+
+      document.getElementById('ekspresif-svg').innerHTML = generateIllustrationSVG(activeQuestionData.phrase);
+      document.getElementById('speech-recognized-text').textContent = "";
+      playInstructionAudio();
+    }
+
+    function evaluateEkspresif(isCorrect) {
+      stopSpeechRecognition();
+      if (isCorrect) {
+        playSoundEffect('correct');
+        completedCount++;
+        showFeedbackModal(true, getRandomPraise(), activeQuestionData.phrase);
+      } else {
+        playSoundEffect('wrong');
+        showFeedbackModal(false, "Cuba lagi.", `Sebut: "${activeQuestionData.phrase}"`);
+      }
+    }
+
+    // SPEECH RECOGNITION (WEB SPEECH API)
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ms-MY';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          document.getElementById('mic-btn').classList.add('pulse-ring', 'bg-red-600');
+          document.getElementById('mic-label').textContent = "Mendengar...";
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript.toLowerCase();
+          document.getElementById('speech-recognized-text').textContent = `"${transcript}"`;
+          
+          // Simple SLD-friendly fuzzy match (contains key words)
+          const target = activeQuestionData.phrase.toLowerCase();
+          const words = target.split(' ');
+          const matchedWords = words.filter(w => transcript.includes(w));
+
+          if (matchedWords.length >= 1) { // SLD reward approximation
+            evaluateEkspresif(true);
+          } else {
+            evaluateEkspresif(false);
+          }
+        };
+
+        recognition.onerror = () => { stopSpeechRecognition(); };
+        recognition.onend = () => { stopSpeechRecognition(); };
+      } else {
+        document.getElementById('mic-btn').style.display = 'none';
+      }
+    }
+
+    function toggleSpeechRecognition() {
+      if (!recognition) return;
+      if (isListening) {
+        stopSpeechRecognition();
+      } else {
+        try { recognition.start(); } catch(e){}
+      }
+    }
+
+    function stopSpeechRecognition() {
+      isListening = false;
+      if (recognition) try { recognition.stop(); } catch(e){}
+      const micBtn = document.getElementById('mic-btn');
+      if (micBtn) {
+        micBtn.classList.remove('pulse-ring', 'bg-red-600');
+        document.getElementById('mic-label').textContent = "Tekan & Sebut";
+      }
+    }
+
+    // SKIP & FEEDBACK
+    function skipItem() {
+      skippedCount++;
+      nextItem();
+    }
+
+    function nextItem() {
+      currentIndex++;
+      if (currentMode === 'pemahaman') loadPemahamanItem();
+      else loadEkspresifItem();
+    }
+
+    function showFeedbackModal(isSuccess, title, subtitle = "") {
+      const modal = document.getElementById('feedback-modal');
+      const card = document.getElementById('feedback-card');
+      const stars = document.getElementById('feedback-stars');
+      const titleEl = document.getElementById('feedback-title');
+      const subEl = document.getElementById('feedback-subtitle');
+
+      modal.classList.remove('hidden');
+
+      if (isSuccess) {
+        stars.classList.remove('hidden');
+        titleEl.textContent = title;
+        titleEl.className = "text-3xl font-extrabold text-emerald-600";
+        card.className = "bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-4 border-emerald-400 flex flex-col items-center text-center gap-4";
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+        speakText(title);
+      } else {
+        stars.classList.add('hidden');
+        titleEl.textContent = title;
+        titleEl.className = "text-3xl font-extrabold text-amber-600";
+        card.className = "bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border-4 border-amber-300 flex flex-col items-center text-center gap-4";
+        speakText(title);
+      }
+
+      subEl.textContent = subtitle;
+      document.getElementById('feedback-btn').onclick = () => {
+        closeFeedbackModal();
+        if (isSuccess) nextItem();
+      };
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+    }
+
+    // FINISH SESSION
+    function finishSession() {
+      stopSpeechRecognition();
+      document.getElementById('screen-pemahaman').classList.add('hidden');
+      document.getElementById('screen-ekspresif').classList.add('hidden');
+      document.getElementById('stats-pill').classList.add('hidden');
+      document.getElementById('screen-summary').classList.remove('hidden');
+
+      document.getElementById('summary-completed').textContent = completedCount;
+      document.getElementById('summary-skipped').textContent = skippedCount;
+
+      confetti({ particleCount: 120, spread: 100, origin: { y: 0.5 } });
+      speakText("Tahniah! Anda telah berjaya menyiapkan latihan TambahKata2.");
+
+      if (window.saveSessionData) {
+        window.saveSessionData(currentMode, completedCount, skippedCount);
+      }
+    }
+
+    function restartActivity() {
+      startActivity(currentMode);
+    }
+  </script>
+</body>
+</html>
