@@ -38,6 +38,24 @@
       70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
       100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
+    .img-card-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 1.5rem;
+    }
+    .img-card-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .img-card-container:hover img {
+      transform: scale(1.05);
+    }
   </style>
 </head>
 <body class="bg-amber-50 text-slate-800 h-screen w-screen overflow-hidden flex flex-col justify-between">
@@ -94,11 +112,11 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full my-2">
-        <div id="option-a-card" onclick="checkPemahamanAnswer(0)" class="btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all">
-          <div id="option-a-svg" class="w-48 h-48 md:w-56 md:h-56"></div>
+        <div id="option-a-card" onclick="checkPemahamanAnswer(0)" class="btn-bounce bg-white p-3 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all h-64 md:h-72">
+          <div id="option-a-img" class="img-card-container"></div>
         </div>
-        <div id="option-b-card" onclick="checkPemahamanAnswer(1)" class="btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all">
-          <div id="option-b-svg" class="w-48 h-48 md:w-56 md:h-56"></div>
+        <div id="option-b-card" onclick="checkPemahamanAnswer(1)" class="btn-bounce bg-white p-3 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all h-64 md:h-72">
+          <div id="option-b-img" class="img-card-container"></div>
         </div>
       </div>
 
@@ -116,8 +134,8 @@
         <span class="text-2xl md:text-3xl font-extrabold text-sky-800">"Apa ini?"</span>
       </div>
 
-      <div class="bg-white p-6 rounded-3xl shadow-xl border-4 border-sky-300 w-full flex flex-col items-center">
-        <div id="ekspresif-svg" class="w-56 h-56 md:w-64 md:h-64"></div>
+      <div class="bg-white p-4 rounded-3xl shadow-xl border-4 border-sky-300 w-full flex flex-col items-center">
+        <div id="ekspresif-img" class="w-64 h-64 md:w-80 md:h-80 img-card-container"></div>
         <div id="speech-recognized-text" class="mt-2 text-xl font-bold text-sky-600 h-8"></div>
       </div>
 
@@ -238,28 +256,30 @@
       { id: 15, phrase: "bunga cantik", type: "adj", distractor: "baju hijau" }
     ];
 
-    // VECTOR GRAPHICS GENERATOR (Scalable SVGs for Kids)
-    function generateIllustrationSVG(key) {
-      const svgs = {
-        "makan nasi": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FED7AA"/><ellipse cx="50" cy="60" rx="30" ry="15" fill="#E2E8F0"/><path d="M 30 55 Q 50 35 70 55 Z" fill="#FFF"/><circle cx="50" cy="30" r="12" fill="#FCA5A5"/><path d="M 40 70 Q 50 80 60 70" stroke="#000" stroke-width="3" fill="none"/></svg>`,
-        "minum susu": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#BAE6FD"/><rect x="35" y="30" width="30" height="45" rx="5" fill="#FFF" stroke="#0284C7" stroke-width="3"/><path d="M 40 20 L 50 30" stroke="#EF4444" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#BAE6FD"/></svg>`,
-        "baca buku": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FEF08A"/><path d="M 20 40 Q 50 30 80 40 L 80 70 Q 50 60 20 70 Z" fill="#60A5FA"/><path d="M 50 35 L 50 65" stroke="#FFF" stroke-width="3"/></svg>`,
-        "buka pintu": `<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" fill="#CBD5E1"/><rect x="25" y="15" width="40" height="70" fill="#F97316"/><circle cx="35" cy="50" r="4" fill="#FEF08A"/></svg>`,
-        "tutup pintu": `<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" fill="#F97316" stroke="#C2410C" stroke-width="4"/><circle cx="70" cy="50" r="5" fill="#FEF08A"/></svg>`,
-        "basuh tangan": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#A7F3D0"/><path d="M 30 60 Q 50 40 70 60" stroke="#0284C7" stroke-width="6" fill="none"/><circle cx="45" cy="40" r="6" fill="#38BDF8"/><circle cx="55" cy="30" r="4" fill="#38BDF8"/></svg>`,
-        "sikat rambut": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FBCFE8"/><rect x="30" y="40" width="40" height="15" rx="3" fill="#EC4899"/><path d="M 35 55 L 35 70 M 45 55 L 45 70 M 55 55 L 55 70 M 65 55 L 65 70" stroke="#EC4899" stroke-width="3"/></svg>`,
-        "pakai kasut": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#E2E8F0"/><path d="M 20 60 Q 40 40 70 50 L 80 70 L 20 70 Z" fill="#EF4444"/><ellipse cx="30" cy="70" rx="10" ry="4" fill="#FFF"/></svg>`,
-        "pegang bola": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="#F59E0B"/><path d="M 20 60 Q 50 30 80 60" stroke="#EA580C" stroke-width="4" fill="none"/></svg>`,
-        "tendang bola": `<svg viewBox="0 0 100 100"><circle cx="70" cy="40" r="20" fill="#3B82F6"/><path d="M 20 70 L 40 50 L 50 60" stroke="#1D4ED8" stroke-width="8" stroke-linecap="round" fill="none"/></svg>`,
-        "baju hijau": `<svg viewBox="0 0 100 100"><path d="M 30 30 L 40 20 L 60 20 L 70 30 L 80 40 L 70 50 L 70 80 L 30 80 L 30 50 L 20 40 Z" fill="#22C55E"/></svg>`,
-        "kereta merah": `<svg viewBox="0 0 100 100"><rect x="20" y="45" width="60" height="25" rx="5" fill="#EF4444"/><path d="M 30 45 L 40 25 L 60 25 L 70 45 Z" fill="#F87171"/><circle cx="35" cy="70" r="8" fill="#334155"/><circle cx="65" cy="70" r="8" fill="#334155"/></svg>`,
-        "bola besar": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#EC4899"/><path d="M 20 30 Q 50 70 80 30" stroke="#FFF" stroke-width="4" fill="none"/></svg>`,
-        "ikan kecil": `<svg viewBox="0 0 100 100"><path d="M 30 50 Q 50 30 70 50 Q 50 70 30 50 Z" fill="#06B6D4"/><polygon points="70,50 85,35 85,65" fill="#06B6D4"/><circle cx="40" cy="45" r="3" fill="#FFF"/></svg>`,
-        "bunga cantik": `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="12" fill="#FACC15"/><circle cx="50" cy="25" r="12" fill="#F43F5E"/><circle cx="50" cy="75" r="12" fill="#F43F5E"/><circle cx="25" cy="50" r="12" fill="#F43F5E"/><circle cx="75" cy="50" r="12" fill="#F43F5E"/></svg>`,
-        "cuci kereta": `<svg viewBox="0 0 100 100"><rect x="20" y="50" width="60" height="20" rx="5" fill="#94A3B8"/><circle cx="35" cy="35" r="8" fill="#38BDF8"/><circle cx="55" cy="30" r="12" fill="#38BDF8"/></svg>`,
-        "pegang pensel": `<svg viewBox="0 0 100 100"><rect x="40" y="20" width="12" height="50" fill="#FACC15"/><polygon points="40,70 52,70 46,85" fill="#FDBA74"/></svg>`
-      };
-      return svgs[key] || `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#CBD5E1"/></svg>`;
+    // REALISTIC HIGH-QUALITY PHOTO DICTIONARY (Unsplash Curated URLs)
+    const imageMap = {
+      "makan nasi": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80",
+      "minum susu": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80",
+      "baca buku": "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=600&q=80",
+      "buka pintu": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80",
+      "tutup pintu": "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=600&q=80",
+      "basuh tangan": "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=600&q=80",
+      "sikat rambut": "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+      "pakai kasut": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+      "pegang bola": "https://images.unsplash.com/photo-1614632537197-38a17061c2bd?auto=format&fit=crop&w=600&q=80",
+      "tendang bola": "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=600&q=80",
+      "baju hijau": "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80",
+      "kereta merah": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80",
+      "bola besar": "https://images.unsplash.com/photo-1562077772-3bd90403f7f0?auto=format&fit=crop&w=600&q=80",
+      "ikan kecil": "https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=600&q=80",
+      "bunga cantik": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=600&q=80",
+      "cuci kereta": "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=600&q=80",
+      "pegang pensel": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80"
+    };
+
+    function generateImageElement(key) {
+      const url = imageMap[key] || "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80";
+      return `<img src="${url}" alt="${key}" loading="lazy" class="rounded-2xl border-2 border-slate-100 shadow-sm">`;
     }
 
     // STATE MANAGEMENT
@@ -369,12 +389,12 @@
       const optionAKey = correctOptionIndex === 0 ? activeQuestionData.phrase : activeQuestionData.distractor;
       const optionBKey = correctOptionIndex === 1 ? activeQuestionData.phrase : activeQuestionData.distractor;
 
-      document.getElementById('option-a-svg').innerHTML = generateIllustrationSVG(optionAKey);
-      document.getElementById('option-b-svg').innerHTML = generateIllustrationSVG(optionBKey);
+      document.getElementById('option-a-img').innerHTML = generateImageElement(optionAKey);
+      document.getElementById('option-b-img').innerHTML = generateImageElement(optionBKey);
 
       // Reset styles
-      document.getElementById('option-a-card').className = "btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all";
-      document.getElementById('option-b-card').className = "btn-bounce bg-white p-4 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all";
+      document.getElementById('option-a-card').className = "btn-bounce bg-white p-3 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all h-64 md:h-72";
+      document.getElementById('option-b-card').className = "btn-bounce bg-white p-3 rounded-3xl shadow-xl border-4 border-slate-200 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center transition-all h-64 md:h-72";
 
       playInstructionAudio();
     }
@@ -409,7 +429,7 @@
       updateStatsPill();
       activeQuestionData = dataset[currentIndex];
 
-      document.getElementById('ekspresif-svg').innerHTML = generateIllustrationSVG(activeQuestionData.phrase);
+      document.getElementById('ekspresif-img').innerHTML = generateImageElement(activeQuestionData.phrase);
       document.getElementById('speech-recognized-text').textContent = "";
       playInstructionAudio();
     }
